@@ -250,9 +250,9 @@
                 // Add accidentals if needed
                 chord.forEach((noteStr, idx) => {
                     if (noteStr.includes('#')) {
-                        note.addModifier(new Accidental('#'), idx);
+                        note.addModifier(idx, new Accidental('#'));
                     } else if (noteStr.includes('b')) {
-                        note.addModifier(new Accidental('b'), idx);
+                        note.addModifier(idx, new Accidental('b'));
                     }
                 });
                 
