@@ -99,6 +99,18 @@
             background-color: white;
             color: #333;
         }
+        .notation {
+            margin: 20px 0;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            background-color: #fafafa;
+        }
+        .notation h3 {
+            margin-top: 0;
+            color: #333;
+        }
     </style>
 </head>
 <body>
@@ -143,6 +155,10 @@
             <input type="range" id="tempoSlider" class="tempo-slider" min="60" max="180" value="100">
             <span class="tempo-display" id="tempoDisplay">100 BPM</span>
         </div>
+        <div class="notation">
+            <h3>Music Notation</h3>
+            <div id="notation-display"></div>
+        </div>
         <div class="controls">
             <button id="playBtn" class="play-btn">Play</button>
             <button id="stopBtn" class="stop-btn" disabled>Stop</button>
@@ -150,6 +166,7 @@
     </div>
 
     <script src="https://unpkg.com/tone@14.7.77/build/Tone.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vexflow/4.0.2/vexflow-min.js"></script>
     <script>
         let synth = null;
         let part = null;
@@ -158,6 +175,7 @@
         const tempoSlider = document.getElementById('tempoSlider');
         const tempoDisplay = document.getElementById('tempoDisplay');
         const keySelect = document.getElementById('keySelect');
+        const notationDisplay = document.getElementById('notation-display');
 
         const chords = {
             // Major chords (root, major third, perfect fifth)
@@ -188,6 +206,72 @@
             'Ab': ['Ab2', 'B2', 'Eb3']
         };
 
+        // VexFlow notation rendering
+        function renderNotation(selectedKey) {
+            notationDisplay.innerHTML = '';
+            
+            const { Renderer, Stave, StaveNote, Voice, Formatter, Accidental } = Vex.Flow;
+            
+            const div = notationDisplay;
+            const renderer = new Renderer(div, Renderer.Backends.SVG);
+            renderer.resize(500, 200);
+            const context = renderer.getContext();
+            
+            const stave = new Stave(10, 40, 480);
+            stave.addClef('bass').addTimeSignature('4/4');
+            stave.setContext(context).draw();
+            
+            // Convert chord to VexFlow note format
+            const chord = chords[selectedKey];
+            const isMinor = !selectedKey.includes('-maj');
+            const rootNote = selectedKey.replace('-maj', '');
+            
+            // Create chord symbol above staff
+            const chordSymbol = isMinor ? rootNote + 'm' : rootNote.replace('b', '♭').replace('#', '♯');
+            
+            // Convert Tone.js format to VexFlow format
+            function convertNote(toneNote) {
+                const note = toneNote.slice(0, -1); // Remove octave
+                const octave = toneNote.slice(-1); // Get octave
+                return note.toLowerCase() + '/' + octave;
+            }
+            
+            // Create four quarter note chords
+            const notes = [];
+            for (let i = 0; i < 4; i++) {
+                const vexKeys = chord.map(convertNote);
+                
+                const note = new StaveNote({
+                    clef: 'bass',
+                    keys: vexKeys,
+                    duration: 'q'
+                });
+                
+                // Add accidentals if needed
+                chord.forEach((noteStr, idx) => {
+                    if (noteStr.includes('#')) {
+                        note.addModifier(new Accidental('#'), idx);
+                    } else if (noteStr.includes('b')) {
+                        note.addModifier(new Accidental('b'), idx);
+                    }
+                });
+                
+                notes.push(note);
+            }
+            
+            const voice = new Voice({ num_beats: 4, beat_value: 4 });
+            voice.addTickables(notes);
+            
+            const formatter = new Formatter().joinVoices([voice]);
+            formatter.format([voice], 400);
+            
+            voice.draw(context, stave);
+            
+            // Add chord symbol text
+            context.setFont('Arial', 16, 'bold');
+            context.fillText(chordSymbol, 250, 30);
+        }
+
         tempoSlider.addEventListener('input', (e) => {
             const bpm = e.target.value;
             tempoDisplay.textContent = `${bpm} BPM`;
@@ -197,6 +281,8 @@
         });
 
         keySelect.addEventListener('change', () => {
+            renderNotation(keySelect.value);
+            
             if (part && Tone.Transport.state === 'started') {
                 const selectedChord = chords[keySelect.value];
                 
@@ -278,6 +364,9 @@
             playBtn.disabled = false;
             stopBtn.disabled = true;
         });
+
+        // Initialize notation display
+        renderNotation('A');
     </script>
 </body>
 </html>
