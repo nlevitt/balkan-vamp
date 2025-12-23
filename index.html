@@ -104,22 +104,38 @@
 <body>
     <div class="player">
         <h1>Music Player</h1>
-        <div class="note-info">Playing: Minor Chords - 4/4 Time</div>
+        <div class="note-info">Playing: Chords - 4/4 Time</div>
         <div class="key-control">
             <label for="keySelect">Key:</label>
             <select id="keySelect" class="key-select">
-                <option value="A">A Minor</option>
-                <option value="Bb">A♯/B♭ Minor</option>
-                <option value="B">B Minor</option>
-                <option value="C">C Minor</option>
-                <option value="Db">C♯/D♭ Minor</option>
-                <option value="D">D Minor</option>
-                <option value="Eb">D♯/E♭ Minor</option>
-                <option value="E">E Minor</option>
-                <option value="F">F Minor</option>
-                <option value="Gb">F♯/G♭ Minor</option>
-                <option value="G">G Minor</option>
-                <option value="Ab">G♯/A♭ Minor</option>
+                <optgroup label="Major Keys">
+                    <option value="A-maj">A Major</option>
+                    <option value="Bb-maj">A♯/B♭ Major</option>
+                    <option value="B-maj">B Major</option>
+                    <option value="C-maj">C Major</option>
+                    <option value="Db-maj">C♯/D♭ Major</option>
+                    <option value="D-maj">D Major</option>
+                    <option value="Eb-maj">D♯/E♭ Major</option>
+                    <option value="E-maj">E Major</option>
+                    <option value="F-maj">F Major</option>
+                    <option value="Gb-maj">F♯/G♭ Major</option>
+                    <option value="G-maj">G Major</option>
+                    <option value="Ab-maj">G♯/A♭ Major</option>
+                </optgroup>
+                <optgroup label="Minor Keys">
+                    <option value="A" selected>A Minor</option>
+                    <option value="Bb">A♯/B♭ Minor</option>
+                    <option value="B">B Minor</option>
+                    <option value="C">C Minor</option>
+                    <option value="Db">C♯/D♭ Minor</option>
+                    <option value="D">D Minor</option>
+                    <option value="Eb">D♯/E♭ Minor</option>
+                    <option value="E">E Minor</option>
+                    <option value="F">F Minor</option>
+                    <option value="Gb">F♯/G♭ Minor</option>
+                    <option value="G">G Minor</option>
+                    <option value="Ab">G♯/A♭ Minor</option>
+                </optgroup>
             </select>
         </div>
         <div class="tempo-control">
@@ -143,7 +159,21 @@
         const tempoDisplay = document.getElementById('tempoDisplay');
         const keySelect = document.getElementById('keySelect');
 
-        const minorChords = {
+        const chords = {
+            // Major chords (root, major third, perfect fifth)
+            'A-maj': ['A2', 'C#3', 'E3'],
+            'Bb-maj': ['Bb2', 'D3', 'F3'],
+            'B-maj': ['B2', 'D#3', 'F#3'],
+            'C-maj': ['C3', 'E3', 'G3'],
+            'Db-maj': ['Db3', 'F3', 'Ab3'],
+            'D-maj': ['D3', 'F#3', 'A3'],
+            'Eb-maj': ['Eb3', 'G3', 'Bb3'],
+            'E-maj': ['E2', 'G#2', 'B2'],
+            'F-maj': ['F2', 'A2', 'C3'],
+            'Gb-maj': ['Gb2', 'Bb2', 'Db3'],
+            'G-maj': ['G2', 'B2', 'D3'],
+            'Ab-maj': ['Ab2', 'C3', 'Eb3'],
+            // Minor chords (root, minor third, perfect fifth)
             'A': ['A2', 'C3', 'E3'],
             'Bb': ['Bb2', 'Db3', 'F3'],
             'B': ['B2', 'D3', 'F#3'],
@@ -168,7 +198,7 @@
 
         keySelect.addEventListener('change', () => {
             if (part && Tone.Transport.state === 'started') {
-                const selectedChord = minorChords[keySelect.value];
+                const selectedChord = chords[keySelect.value];
                 
                 part.stop();
                 part.dispose();
@@ -211,7 +241,7 @@
                 }
             }).toDestination();
 
-            const selectedChord = minorChords[keySelect.value];
+            const selectedChord = chords[keySelect.value];
             
             part = new Tone.Part((time, chord) => {
                 synth.triggerAttackRelease(chord, "8n", time);
