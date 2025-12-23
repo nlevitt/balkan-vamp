@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Player</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        .player {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .play-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .play-btn:hover {
+            background-color: #45a049;
+        }
+        .stop-btn {
+            background-color: #f44336;
+            color: white;
+        }
+        .stop-btn:hover {
+            background-color: #da190b;
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .note-info {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .tempo-control {
+            margin-bottom: 20px;
+        }
+        .tempo-control label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        .tempo-slider {
+            width: 200px;
+            margin: 0 10px;
+        }
+        .tempo-display {
+            display: inline-block;
+            min-width: 60px;
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+        }
+        .key-control {
+            margin-bottom: 20px;
+        }
+        .key-control label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        .key-select {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            background-color: white;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="player">
+        <h1>Music Player</h1>
+        <div class="note-info">Playing: Minor Chords - 4/4 Time</div>
+        <div class="key-control">
+            <label for="keySelect">Key:</label>
+            <select id="keySelect" class="key-select">
+                <option value="A">A Minor</option>
+                <option value="Bb">A♯/B♭ Minor</option>
+                <option value="B">B Minor</option>
+                <option value="C">C Minor</option>
+                <option value="Db">C♯/D♭ Minor</option>
+                <option value="D">D Minor</option>
+                <option value="Eb">D♯/E♭ Minor</option>
+                <option value="E">E Minor</option>
+                <option value="F">F Minor</option>
+                <option value="Gb">F♯/G♭ Minor</option>
+                <option value="G">G Minor</option>
+                <option value="Ab">G♯/A♭ Minor</option>
+            </select>
+        </div>
+        <div class="tempo-control">
+            <label for="tempoSlider">Tempo:</label>
+            <input type="range" id="tempoSlider" class="tempo-slider" min="60" max="180" value="100">
+            <span class="tempo-display" id="tempoDisplay">100 BPM</span>
+        </div>
+        <div class="controls">
+            <button id="playBtn" class="play-btn">Play</button>
+            <button id="stopBtn" class="stop-btn" disabled>Stop</button>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/tone@14.7.77/build/Tone.js"></script>
+    <script>
+        let synth = null;
+        let part = null;
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const tempoSlider = document.getElementById('tempoSlider');
+        const tempoDisplay = document.getElementById('tempoDisplay');
+        const keySelect = document.getElementById('keySelect');
+
+        const minorChords = {
+            'A': ['A2', 'C3', 'E3'],
+            'Bb': ['Bb2', 'Db3', 'F3'],
+            'B': ['B2', 'D3', 'F#3'],
+            'C': ['C3', 'Eb3', 'G3'],
+            'Db': ['Db3', 'E3', 'Ab3'],
+            'D': ['D3', 'F3', 'A3'],
+            'Eb': ['Eb3', 'Gb3', 'Bb3'],
+            'E': ['E2', 'G2', 'B2'],
+            'F': ['F2', 'Ab2', 'C3'],
+            'Gb': ['Gb2', 'A2', 'Db3'],
+            'G': ['G2', 'Bb2', 'D3'],
+            'Ab': ['Ab2', 'B2', 'Eb3']
+        };
+
+        tempoSlider.addEventListener('input', (e) => {
+            const bpm = e.target.value;
+            tempoDisplay.textContent = `${bpm} BPM`;
+            if (Tone.Transport.state === 'started') {
+                Tone.Transport.bpm.value = bpm;
+            }
+        });
+
+        keySelect.addEventListener('change', () => {
+            if (part && Tone.Transport.state === 'started') {
+                const selectedChord = minorChords[keySelect.value];
+                
+                part.stop();
+                part.dispose();
+                
+                part = new Tone.Part((time, chord) => {
+                    synth.triggerAttackRelease(chord, "8n", time);
+                }, [
+                    ["0:0:0", selectedChord],
+                    ["0:1:0", selectedChord],
+                    ["0:2:0", selectedChord],
+                    ["0:3:0", selectedChord]
+                ]);
+                
+                part.loop = true;
+                part.start();
+            }
+        });
+
+        playBtn.addEventListener('click', async () => {
+            if (Tone.context.state !== 'running') {
+                await Tone.start();
+            }
+
+            Tone.Transport.bpm.value = tempoSlider.value;
+
+            synth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: {
+                    type: "sawtooth"
+                },
+                envelope: {
+                    attack: 0.05,
+                    decay: 0.1,
+                    sustain: 0.7,
+                    release: 0.3
+                },
+                filter: {
+                    frequency: 200,
+                    type: "lowpass",
+                    rolloff: -24
+                }
+            }).toDestination();
+
+            const selectedChord = minorChords[keySelect.value];
+            
+            part = new Tone.Part((time, chord) => {
+                synth.triggerAttackRelease(chord, "8n", time);
+            }, [
+                ["0:0:0", selectedChord],
+                ["0:1:0", selectedChord],
+                ["0:2:0", selectedChord],
+                ["0:3:0", selectedChord]
+            ]);
+
+            part.loop = true;
+            part.start(0);
+            Tone.Transport.start();
+
+            playBtn.disabled = true;
+            stopBtn.disabled = false;
+
+        });
+
+        stopBtn.addEventListener('click', () => {
+            Tone.Transport.stop();
+            
+            if (part) {
+                part.stop();
+                part.dispose();
+                part = null;
+            }
+            
+            if (synth) {
+                synth.dispose();
+                synth = null;
+            }
+
+            playBtn.disabled = false;
+            stopBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>
