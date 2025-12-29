@@ -170,36 +170,6 @@
     <script>
         let synth = null;
         let part = null;
-        let isPlaying = false;
-        let currentChord = null; // Track current chord for dynamic updates
-        let synthDisposed = false; // Additional flag to track disposal state
-        
-        // Helper function to safely dispose synth
-        function disposeSynth() {
-            synthDisposed = true; // Mark as disposed immediately
-            if (synth && !synth.disposed) {
-                try {
-                    synth.releaseAll();
-                    synth.dispose();
-                } catch (e) {
-                    console.warn('Error disposing synth:', e);
-                }
-            }
-            synth = null;
-        }
-        
-        // Helper function to safely dispose part
-        function disposePart() {
-            if (part) {
-                try {
-                    part.stop();
-                    part.dispose();
-                } catch (e) {
-                    console.warn('Error disposing part:', e);
-                }
-            }
-            part = null;
-        }
         const playBtn = document.getElementById('playBtn');
         const stopBtn = document.getElementById('stopBtn');
         const tempoSlider = document.getElementById('tempoSlider');
@@ -305,21 +275,31 @@
         tempoSlider.addEventListener('input', (e) => {
             const bpm = e.target.value;
             tempoDisplay.textContent = `${bpm} BPM`;
-            if (Tone.Transport.state === 'started' && isPlaying) {
-                try {
-                    Tone.Transport.bpm.value = bpm;
-                } catch (e) {
-                    console.warn('Error setting tempo:', e);
-                }
+            if (Tone.Transport.state === 'started') {
+                Tone.Transport.bpm.value = bpm;
             }
         });
 
         keySelect.addEventListener('change', () => {
             renderNotation(keySelect.value);
             
-            // Simply update the current chord - the existing part will use it
-            if (isPlaying) {
-                currentChord = chords[keySelect.value];
+            if (part && Tone.Transport.state === 'started') {
+                const selectedChord = chords[keySelect.value];
+                
+                part.stop();
+                part.dispose();
+                
+                part = new Tone.Part((time, chord) => {
+                    synth.triggerAttackRelease(chord, "8n", time);
+                }, [
+                    ["0:0:0", selectedChord],
+                    ["0:1:0", selectedChord],
+                    ["0:2:0", selectedChord],
+                    ["0:3:0", selectedChord]
+                ]);
+                
+                part.loop = true;
+                part.start();
             }
         });
 
@@ -328,18 +308,8 @@
                 await Tone.start();
             }
 
-            // Stop transport and clean up existing resources
-            if (isPlaying) {
-                Tone.Transport.stop();
-                Tone.Transport.cancel();
-                disposePart();
-                disposeSynth();
-                isPlaying = false;
-            }
-
             Tone.Transport.bpm.value = tempoSlider.value;
 
-            // Create new synth
             synth = new Tone.PolySynth(Tone.Synth, {
                 oscillator: {
                     type: "sawtooth"
@@ -357,51 +327,39 @@
                 }
             }).toDestination();
 
-            // Set initial chord
-            currentChord = chords[keySelect.value];
+            const selectedChord = chords[keySelect.value];
             
-            // Create part that uses dynamic chord reference
-            synthDisposed = false; // Reset disposal flag
-            part = new Tone.Part((time) => {
-                // Multiple safety checks
-                if (isPlaying && !synthDisposed && synth && !synth.disposed && currentChord) {
-                    try {
-                        synth.triggerAttackRelease(currentChord, "8n", time);
-                    } catch (e) {
-                        // If error occurs, mark as disposed to prevent further attempts
-                        console.warn('Error triggering synth:', e);
-                        synthDisposed = true;
-                    }
-                }
+            part = new Tone.Part((time, chord) => {
+                synth.triggerAttackRelease(chord, "8n", time);
             }, [
-                ["0:0:0"],
-                ["0:1:0"],
-                ["0:2:0"],
-                ["0:3:0"]
+                ["0:0:0", selectedChord],
+                ["0:1:0", selectedChord],
+                ["0:2:0", selectedChord],
+                ["0:3:0", selectedChord]
             ]);
 
             part.loop = true;
             part.start(0);
-            
-            // Start transport
             Tone.Transport.start();
-            
-            isPlaying = true;
+
             playBtn.disabled = true;
             stopBtn.disabled = false;
 
         });
 
         stopBtn.addEventListener('click', () => {
-            isPlaying = false;
-            
-            // Stop transport first
             Tone.Transport.stop();
-            Tone.Transport.cancel();
             
-            // Clean up resources
-            disposePart();
-            disposeSynth();
+            if (part) {
+                part.stop();
+                part.dispose();
+                part = null;
+            }
+            
+            if (synth) {
+                synth.dispose();
+                synth = null;
+            }
 
             playBtn.disabled = false;
             stopBtn.disabled = true;
