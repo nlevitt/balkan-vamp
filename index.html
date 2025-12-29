@@ -152,7 +152,7 @@
         </div>
         <div class="tempo-control">
             <label for="tempoSlider">Tempo:</label>
-            <input type="range" id="tempoSlider" class="tempo-slider" min="60" max="180" value="100">
+            <input type="range" id="tempoSlider" class="tempo-slider" min="30" max="400" value="100">
             <span class="tempo-display" id="tempoDisplay">100 BPM</span>
         </div>
         <div class="notation">
@@ -170,6 +170,7 @@
     <script>
         let synth = null;
         let part = null;
+        let isPlaying = false;
         const playBtn = document.getElementById('playBtn');
         const stopBtn = document.getElementById('stopBtn');
         const tempoSlider = document.getElementById('tempoSlider');
@@ -290,7 +291,9 @@
                 part.dispose();
                 
                 part = new Tone.Part((time, chord) => {
-                    synth.triggerAttackRelease(chord, "8n", time);
+                    if (isPlaying && synth && !synth.disposed) {
+                        synth.triggerAttackRelease(chord, "8n", time);
+                    }
                 }, [
                     ["0:0:0", selectedChord],
                     ["0:1:0", selectedChord],
@@ -330,7 +333,9 @@
             const selectedChord = chords[keySelect.value];
             
             part = new Tone.Part((time, chord) => {
-                synth.triggerAttackRelease(chord, "8n", time);
+                if (isPlaying && synth && !synth.disposed) {
+                    synth.triggerAttackRelease(chord, "8n", time);
+                }
             }, [
                 ["0:0:0", selectedChord],
                 ["0:1:0", selectedChord],
@@ -341,14 +346,15 @@
             part.loop = true;
             part.start(0);
             Tone.Transport.start();
-
+            
+            isPlaying = true;
             playBtn.disabled = true;
             stopBtn.disabled = false;
 
         });
 
         stopBtn.addEventListener('click', () => {
-            Tone.Transport.stop();
+            isPlaying = false;
             
             if (part) {
                 part.stop();
@@ -356,9 +362,17 @@
                 part = null;
             }
             
+            Tone.Transport.stop();
+            Tone.Transport.cancel();
+            
             if (synth) {
-                synth.dispose();
-                synth = null;
+                synth.releaseAll();
+                setTimeout(() => {
+                    if (synth) {
+                        synth.dispose();
+                        synth = null;
+                    }
+                }, 200);
             }
 
             playBtn.disabled = false;
