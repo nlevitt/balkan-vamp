@@ -236,15 +236,16 @@
                 return note.toLowerCase() + '/' + octave;
             }
             
-            // Create four quarter note chords
+            // Create four eighth note chords with eighth rests
             const notes = [];
             for (let i = 0; i < 4; i++) {
                 const vexKeys = chord.map(convertNote);
                 
+                // Eighth note chord
                 const note = new StaveNote({
                     clef: 'bass',
                     keys: vexKeys,
-                    duration: 'q'
+                    duration: '8'
                 });
                 
                 // Add accidentals if needed
@@ -257,6 +258,15 @@
                 });
                 
                 notes.push(note);
+                
+                // Eighth rest
+                const rest = new StaveNote({
+                    clef: 'bass',
+                    keys: ['d/3'],
+                    duration: '8r'
+                });
+                
+                notes.push(rest);
             }
             
             const voice = new Voice({ num_beats: 4, beat_value: 4 });
