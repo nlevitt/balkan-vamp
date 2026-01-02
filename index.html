@@ -154,12 +154,13 @@
             <label for="rhythmSelect">Rhythm:</label>
             <select id="rhythmSelect" class="key-select">
                 <option value="cocek" selected>Cocek</option>
+                <option value="roman_havasi">Roman havasi</option>
             </select>
         </div>
         <div class="tempo-control">
             <label for="tempoSlider">Tempo:</label>
-            <input type="range" id="tempoSlider" class="tempo-slider" min="30" max="400" value="100">
-            <span class="tempo-display" id="tempoDisplay">100 BPM</span>
+            <input type="range" id="tempoSlider" class="tempo-slider" min="30" max="400" value="120">
+            <span class="tempo-display" id="tempoDisplay">120 BPM</span>
         </div>
         <div class="notation">
             <h3>Music Notation</h3>
@@ -187,6 +188,7 @@
         const rhythms = {
             cocek: {
                 name: "Cocek",
+                timeSignature: [4, 4],
                 pattern: ["0:0:0", "0:1:2", "0:3:0"], // eighth + rest + rest + eighth + rest + rest + eighth + rest
                 notation: [
                     { type: "note", duration: "8" },
@@ -196,6 +198,27 @@
                     { type: "rest", duration: "8" },
                     { type: "rest", duration: "8" },
                     { type: "note", duration: "8" },
+                    { type: "rest", duration: "8" }
+                ]
+            },
+            roman_havasi: {
+                name: "Roman havasi",
+                timeSignature: [9, 8], 
+                pattern: [
+                    "0:0:0",     // eighth note 1 = quarter note beat 1
+                    "0:2:0",     // eighth note 3 = quarter note beat 2  
+                    "0:4:0",     // eighth note 5 = quarter note beat 3
+                    "0:6:0"      // eighth note 7 = quarter note beat 4
+                ],
+                notation: [
+                    { type: "note", duration: "8" },
+                    { type: "rest", duration: "8" },
+                    { type: "note", duration: "8" },
+                    { type: "rest", duration: "8" },
+                    { type: "note", duration: "8" },
+                    { type: "rest", duration: "8" },
+                    { type: "note", duration: "8" },
+                    { type: "rest", duration: "8" },
                     { type: "rest", duration: "8" }
                 ]
             }
@@ -241,8 +264,9 @@
             renderer.resize(500, 200);
             const context = renderer.getContext();
             
+            const rhythm = rhythms[selectedRhythm];
             const stave = new Stave(10, 40, 480);
-            stave.addClef('bass').addTimeSignature('4/4');
+            stave.addClef('bass').addTimeSignature(`${rhythm.timeSignature[0]}/${rhythm.timeSignature[1]}`);
             stave.setContext(context).draw();
             
             // Convert chord to VexFlow note format
@@ -295,7 +319,13 @@
                 }
             });
             
-            const voice = new Voice({ num_beats: 4, beat_value: 4 });
+            // Configure voice based on time signature
+            const voiceConfig = {
+                num_beats: rhythm.timeSignature[0],
+                beat_value: rhythm.timeSignature[1]
+            };
+            
+            const voice = new Voice(voiceConfig);
             voice.addTickables(notes);
             
             const formatter = new Formatter().joinVoices([voice]);
@@ -311,18 +341,21 @@
         tempoSlider.addEventListener('input', (e) => {
             const bpm = e.target.value;
             tempoDisplay.textContent = `${bpm} BPM`;
-            if (Tone.Transport.state === 'started') {
-                Tone.Transport.bpm.value = bpm;
+            if (Tone.getTransport().state === 'started') {
+                Tone.getTransport().bpm.value = bpm;
             }
         });
 
         function updatePlayback() {
-            if (part && Tone.Transport.state === 'started') {
+            if (part && Tone.getTransport().state === 'started') {
                 const selectedChord = chords[keySelect.value];
                 const rhythmPattern = rhythms[rhythmSelect.value].pattern;
                 
                 part.stop();
                 part.dispose();
+
+                const rhythm = rhythms[rhythmSelect.value];
+                Tone.getTransport().timeSignature = rhythm.timeSignature;
                 
                 const events = rhythmPattern.map(timing => [timing, selectedChord]);
                 
@@ -350,7 +383,7 @@
                 await Tone.start();
             }
 
-            Tone.Transport.bpm.value = tempoSlider.value;
+            Tone.getTransport().bpm.value = tempoSlider.value;
 
             synth = new Tone.PolySynth(Tone.Synth, {
                 oscillator: {
@@ -380,7 +413,7 @@
 
             part.loop = true;
             part.start(0);
-            Tone.Transport.start();
+            Tone.getTransport().start();
 
             playBtn.disabled = true;
             stopBtn.disabled = false;
@@ -388,8 +421,11 @@
         });
 
         stopBtn.addEventListener('click', () => {
-            Tone.Transport.stop();
-            
+            Tone.getTransport().stop();
+
+            const rhythm = rhythms[rhythmSelect.value];
+            Tone.getTransport().timeSignature = rhythm.timeSignature;
+
             if (part) {
                 part.stop();
                 part.dispose();
