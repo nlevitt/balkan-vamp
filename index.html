@@ -206,9 +206,12 @@
                 timeSignature: [9, 8], 
                 pattern: [
                     "0:0:0",     // eighth note 1 = quarter note beat 1
-                    "0:2:0",     // eighth note 3 = quarter note beat 2  
-                    "0:4:0",     // eighth note 5 = quarter note beat 3
-                    "0:6:0"      // eighth note 7 = quarter note beat 4
+                    "0:1:0",
+                    "0:2:0",
+                    // "0:2:0",     // eighth note 3 = quarter note beat 2  
+                    // "0:4:0",     // eighth note 5 = quarter note beat 3
+                    // "0:6:0",     // eighth note 7 = quarter note beat 4
+                    // "0:8:0"      // eighth note 9
                 ],
                 notation: [
                     { type: "note", duration: "8" },
@@ -363,8 +366,11 @@
                     synth.triggerAttackRelease(chord, "8n", time);
                 }, events);
                 
-                part.loop = true;
                 part.start();
+                
+                Tone.getTransport().loop = true;
+                Tone.getTransport().loopStart = 0;
+                Tone.getTransport().loopEnd = "1m";
             }
         }
 
@@ -411,8 +417,11 @@
                 synth.triggerAttackRelease(chord, "8n", time);
             }, events);
 
-            part.loop = true;
             part.start(0);
+            
+            Tone.getTransport().loop = true;
+            Tone.getTransport().loopStart = 0;
+            Tone.getTransport().loopEnd = "1m";
             Tone.getTransport().start();
 
             playBtn.disabled = true;
@@ -422,6 +431,7 @@
 
         stopBtn.addEventListener('click', () => {
             Tone.getTransport().stop();
+            Tone.getTransport().loop = false;
 
             const rhythm = rhythms[rhythmSelect.value];
             Tone.getTransport().timeSignature = rhythm.timeSignature;
