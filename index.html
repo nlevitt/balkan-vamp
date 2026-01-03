@@ -543,20 +543,20 @@
                 const gainNode = audioContext.createGain();
                 const filterNode = audioContext.createBiquadFilter();
                 
-                // Configure oscillator (sawtooth wave like the original)
+                // Configure oscillator (sawtooth wave for punch)
                 oscillator.type = 'sawtooth';
                 oscillator.frequency.setValueAtTime(frequency, startTime);
                 
-                // Configure filter (lowpass like the original)
+                // Configure filter for more presence and punch
                 filterNode.type = 'lowpass';
-                filterNode.frequency.setValueAtTime(200, startTime);
-                filterNode.Q.setValueAtTime(1, startTime);
+                filterNode.frequency.setValueAtTime(800, startTime); // Higher cutoff for brightness
+                filterNode.Q.setValueAtTime(3, startTime); // Higher Q for resonance
                 
-                // Configure envelope
+                // Configure punchier envelope with sharper attack
                 gainNode.gain.setValueAtTime(0, startTime);
-                gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.05); // attack
-                gainNode.gain.exponentialRampToValueAtTime(0.21, startTime + 0.15); // decay
-                gainNode.gain.setValueAtTime(0.21, startTime + duration - 0.3); // sustain
+                gainNode.gain.linearRampToValueAtTime(0.5, startTime + 0.01); // Faster, louder attack
+                gainNode.gain.exponentialRampToValueAtTime(0.35, startTime + 0.08); // Quicker decay
+                gainNode.gain.setValueAtTime(0.35, startTime + duration - 0.2); // Higher sustain level
                 gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + duration); // release
                 
                 // Connect audio graph
