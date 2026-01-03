@@ -221,6 +221,10 @@
                 timeSignature: [4, 4],
                 pattern: [0, 3, 6], // eighth note positions in 4/4 time (8 eighth notes total)
                 measureLength: 8, // total eighth notes in measure
+                drumPattern: {
+                    kick: [0, 2, 5], // kick on positions 0, 2, 5
+                    snare: [3, 6]    // snare on positions 3, 6
+                },
                 notation: [
                     { type: "note", duration: "8" },
                     { type: "rest", duration: "8" },
@@ -237,6 +241,10 @@
                 timeSignature: [9, 8], 
                 pattern: [0, 2, 4, 6], // eighth note positions in 9/8 time (9 eighth notes total)
                 measureLength: 9, // total eighth notes in measure
+                drumPattern: {
+                    kick: [0, 4],    // kick on positions 0, 4 (beats 1, 5)
+                    snare: [3, 7]    // snare on positions 3, 7 (beats 4, 8)
+                },
                 notation: [
                     { type: "note", duration: "8" },
                     { type: "rest", duration: "8" },
@@ -576,26 +584,18 @@
                 const patternIndex = noteIndex % currentPattern.length;
                 const measurePosition = noteIndex % rhythm.measureLength;
                 
-                // Click removed - drum patterns provide rhythmic reference
-                
-                // For 4/4 Cocek rhythm, play drum pattern: K + R + K + S + R + K + S + R (positions 0,2,3,5,6)
-                if (rhythmSelect.value === 'cocek') {
-                    if (measurePosition === 0 || measurePosition === 2 || measurePosition === 5) {
+                // Play drum pattern based on rhythm definition
+                const drumPattern = rhythm.drumPattern;
+                if (drumPattern) {
+                    // Play kick drum if this position is in the kick pattern
+                    if (drumPattern.kick && drumPattern.kick.includes(measurePosition)) {
                         playKick(nextNoteTime);
                     }
-                    if (measurePosition === 3 || measurePosition === 6) {
+                    
+                    // Play snare drum if this position is in the snare pattern
+                    if (drumPattern.snare && drumPattern.snare.includes(measurePosition)) {
                         playSnare(nextNoteTime);
                     }
-                }
-                
-                // For 9/8 rhythm, play kick drum on beats 1 and 5 (positions 0 and 4)
-                if (rhythmSelect.value === 'roman_havasi' && (measurePosition === 0 || measurePosition === 4)) {
-                    playKick(nextNoteTime);
-                }
-                
-                // For 9/8 rhythm, play snare drum on beats 4 and 8 (positions 3 and 7)
-                if (rhythmSelect.value === 'roman_havasi' && (measurePosition === 3 || measurePosition === 7)) {
-                    playSnare(nextNoteTime);
                 }
                 
                 // Only play if this eighth-note position is in the pattern
