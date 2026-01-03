@@ -365,6 +365,29 @@
             context.fillText(chordSymbol, 250, 30);
         }
 
+        // Click sound for downbeat
+        function playClick(startTime) {
+            if (!audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            // High-pitched click sound
+            oscillator.type = 'square';
+            oscillator.frequency.setValueAtTime(1200, startTime);
+            
+            // Short, sharp envelope for click
+            gainNode.gain.setValueAtTime(0, startTime);
+            gainNode.gain.linearRampToValueAtTime(0.4, startTime + 0.001);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + 0.05);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.start(startTime);
+            oscillator.stop(startTime + 0.05);
+        }
+
         // Web Audio chord synthesis
         function playChord(chord, startTime, duration) {
             if (!audioContext) return;
@@ -415,6 +438,11 @@
                 const rhythm = rhythms[rhythmSelect.value];
                 const patternIndex = noteIndex % currentPattern.length;
                 const measurePosition = noteIndex % rhythm.measureLength;
+                
+                // Play click on downbeat (first beat of measure)
+                if (measurePosition === 0) {
+                    playClick(nextNoteTime);
+                }
                 
                 // Only play if this eighth-note position is in the pattern
                 if (currentPattern.includes(measurePosition)) {
