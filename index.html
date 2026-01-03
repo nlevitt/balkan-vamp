@@ -205,13 +205,10 @@
                 name: "Roman havasi",
                 timeSignature: [9, 8], 
                 pattern: [
-                    "0:0:0",     // eighth note 1 = quarter note beat 1
-                    "0:1:0",
-                    "0:2:0",
-                    // "0:2:0",     // eighth note 3 = quarter note beat 2  
-                    // "0:4:0",     // eighth note 5 = quarter note beat 3
-                    // "0:6:0",     // eighth note 7 = quarter note beat 4
-                    // "0:8:0"      // eighth note 9
+                   "0:0:0",          // 1st eighth note
+                   "0:0:3.555",      // 3rd eighth note (≈ 8/9 of a "quarter")
+                   "0:1:3.111",      // 5th eighth note
+                   "0:2:2.666",      // 7th eighth note
                 ],
                 notation: [
                     { type: "note", duration: "8" },
@@ -350,16 +347,19 @@
         });
 
         function updatePlayback() {
+            const rhythm = rhythms[rhythmSelect.value];
+            Tone.getTransport().timeSignature = rhythm.timeSignature;
+            Tone.getTransport().loop = true;
+            Tone.getTransport().loopStart = 0;
+            Tone.getTransport().loopEnd = "1m";
+                
             if (part && Tone.getTransport().state === 'started') {
                 const selectedChord = chords[keySelect.value];
-                const rhythmPattern = rhythms[rhythmSelect.value].pattern;
+                const rhythmPattern = rhythm.pattern;
                 
                 part.stop();
                 part.dispose();
 
-                const rhythm = rhythms[rhythmSelect.value];
-                Tone.getTransport().timeSignature = rhythm.timeSignature;
-                
                 const events = rhythmPattern.map(timing => [timing, selectedChord]);
                 
                 part = new Tone.Part((time, chord) => {
@@ -367,10 +367,6 @@
                 }, events);
                 
                 part.start();
-                
-                Tone.getTransport().loop = true;
-                Tone.getTransport().loopStart = 0;
-                Tone.getTransport().loopEnd = "1m";
             }
         }
 
@@ -426,7 +422,6 @@
 
             playBtn.disabled = true;
             stopBtn.disabled = false;
-
         });
 
         stopBtn.addEventListener('click', () => {
