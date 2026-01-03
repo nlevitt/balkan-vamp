@@ -388,6 +388,143 @@
             oscillator.stop(startTime + 0.05);
         }
 
+        // Kick drum sound
+        function playKick(startTime) {
+            if (!audioContext) return;
+            
+            // Main kick oscillator (low sine wave)
+            const kickOsc = audioContext.createOscillator();
+            const kickGain = audioContext.createGain();
+            const kickFilter = audioContext.createBiquadFilter();
+            
+            kickOsc.type = 'sine';
+            kickOsc.frequency.setValueAtTime(80, startTime);
+            kickOsc.frequency.exponentialRampToValueAtTime(30, startTime + 0.1);
+            
+            kickFilter.type = 'lowpass';
+            kickFilter.frequency.setValueAtTime(120, startTime);
+            kickFilter.Q.setValueAtTime(2, startTime);
+            
+            // Much louder and punchier envelope
+            kickGain.gain.setValueAtTime(0, startTime);
+            kickGain.gain.linearRampToValueAtTime(1.2, startTime + 0.005);
+            kickGain.gain.exponentialRampToValueAtTime(0.6, startTime + 0.04);
+            kickGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.15);
+            
+            kickOsc.connect(kickFilter);
+            kickFilter.connect(kickGain);
+            kickGain.connect(audioContext.destination);
+            
+            kickOsc.start(startTime);
+            kickOsc.stop(startTime + 0.15);
+            
+            // Add noise burst for punch/click
+            const noiseBuffer = audioContext.createBuffer(1, audioContext.sampleRate * 0.1, audioContext.sampleRate);
+            const noiseData = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < noiseData.length; i++) {
+                noiseData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioContext.sampleRate * 0.01));
+            }
+            
+            const noiseSource = audioContext.createBufferSource();
+            const noiseGain = audioContext.createGain();
+            const noiseFilter = audioContext.createBiquadFilter();
+            
+            noiseSource.buffer = noiseBuffer;
+            noiseFilter.type = 'highpass';
+            noiseFilter.frequency.setValueAtTime(80, startTime);
+            
+            noiseGain.gain.setValueAtTime(0, startTime);
+            noiseGain.gain.linearRampToValueAtTime(0.4, startTime + 0.002);
+            noiseGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.02);
+            
+            noiseSource.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(audioContext.destination);
+            
+            noiseSource.start(startTime);
+        }
+
+        // Snare drum sound
+        function playSnare(startTime) {
+            if (!audioContext) return;
+            
+            // Main snare tone oscillator (body/crack)
+            const snareOsc = audioContext.createOscillator();
+            const snareGain = audioContext.createGain();
+            const snareFilter = audioContext.createBiquadFilter();
+            
+            snareOsc.type = 'triangle';
+            snareOsc.frequency.setValueAtTime(400, startTime);
+            snareOsc.frequency.exponentialRampToValueAtTime(120, startTime + 0.05);
+            
+            snareFilter.type = 'bandpass';
+            snareFilter.frequency.setValueAtTime(300, startTime);
+            snareFilter.Q.setValueAtTime(8, startTime);
+            
+            snareGain.gain.setValueAtTime(0, startTime);
+            snareGain.gain.linearRampToValueAtTime(0.7, startTime + 0.002);
+            snareGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.06);
+            
+            snareOsc.connect(snareFilter);
+            snareFilter.connect(snareGain);
+            snareGain.connect(audioContext.destination);
+            
+            snareOsc.start(startTime);
+            snareOsc.stop(startTime + 0.06);
+            
+            // High-frequency noise for the "crack"
+            const crackNoiseBuffer = audioContext.createBuffer(1, audioContext.sampleRate * 0.08, audioContext.sampleRate);
+            const crackNoiseData = crackNoiseBuffer.getChannelData(0);
+            for (let i = 0; i < crackNoiseData.length; i++) {
+                crackNoiseData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioContext.sampleRate * 0.005));
+            }
+            
+            const crackNoiseSource = audioContext.createBufferSource();
+            const crackNoiseGain = audioContext.createGain();
+            const crackNoiseFilter = audioContext.createBiquadFilter();
+            
+            crackNoiseSource.buffer = crackNoiseBuffer;
+            crackNoiseFilter.type = 'highpass';
+            crackNoiseFilter.frequency.setValueAtTime(3000, startTime);
+            crackNoiseFilter.Q.setValueAtTime(1, startTime);
+            
+            crackNoiseGain.gain.setValueAtTime(0, startTime);
+            crackNoiseGain.gain.linearRampToValueAtTime(0.9, startTime + 0.001);
+            crackNoiseGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.03);
+            
+            crackNoiseSource.connect(crackNoiseFilter);
+            crackNoiseFilter.connect(crackNoiseGain);
+            crackNoiseGain.connect(audioContext.destination);
+            
+            crackNoiseSource.start(startTime);
+            
+            // Mid-frequency rattle for snare wires
+            const rattleNoiseBuffer = audioContext.createBuffer(1, audioContext.sampleRate * 0.12, audioContext.sampleRate);
+            const rattleNoiseData = rattleNoiseBuffer.getChannelData(0);
+            for (let i = 0; i < rattleNoiseData.length; i++) {
+                rattleNoiseData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioContext.sampleRate * 0.015));
+            }
+            
+            const rattleNoiseSource = audioContext.createBufferSource();
+            const rattleNoiseGain = audioContext.createGain();
+            const rattleNoiseFilter = audioContext.createBiquadFilter();
+            
+            rattleNoiseSource.buffer = rattleNoiseBuffer;
+            rattleNoiseFilter.type = 'bandpass';
+            rattleNoiseFilter.frequency.setValueAtTime(1200, startTime);
+            rattleNoiseFilter.Q.setValueAtTime(5, startTime);
+            
+            rattleNoiseGain.gain.setValueAtTime(0, startTime);
+            rattleNoiseGain.gain.linearRampToValueAtTime(0.5, startTime + 0.003);
+            rattleNoiseGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.08);
+            
+            rattleNoiseSource.connect(rattleNoiseFilter);
+            rattleNoiseFilter.connect(rattleNoiseGain);
+            rattleNoiseGain.connect(audioContext.destination);
+            
+            rattleNoiseSource.start(startTime);
+        }
+
         // Web Audio chord synthesis
         function playChord(chord, startTime, duration) {
             if (!audioContext) return;
@@ -439,9 +576,19 @@
                 const patternIndex = noteIndex % currentPattern.length;
                 const measurePosition = noteIndex % rhythm.measureLength;
                 
-                // Play click on downbeat (first beat of measure)
-                if (measurePosition === 0) {
+                // Play click on downbeat (first beat of measure) for rhythms other than 9/8
+                if (measurePosition === 0 && rhythmSelect.value !== 'roman_havasi') {
                     playClick(nextNoteTime);
+                }
+                
+                // For 9/8 rhythm, play kick drum on beats 1 and 5 (positions 0 and 4)
+                if (rhythmSelect.value === 'roman_havasi' && (measurePosition === 0 || measurePosition === 4)) {
+                    playKick(nextNoteTime);
+                }
+                
+                // For 9/8 rhythm, play snare drum on beats 4 and 8 (positions 3 and 7)
+                if (rhythmSelect.value === 'roman_havasi' && (measurePosition === 3 || measurePosition === 7)) {
+                    playSnare(nextNoteTime);
                 }
                 
                 // Only play if this eighth-note position is in the pattern
