@@ -159,7 +159,7 @@
         </div>
         <div class="tempo-control">
             <label for="tempoSlider">Tempo:</label>
-            <input type="range" id="tempoSlider" class="tempo-slider" min="30" max="400" value="120">
+            <input type="range" id="tempoSlider" class="tempo-slider" min="30" max="300" value="120">
             <span class="tempo-display" id="tempoDisplay">120 BPM</span>
         </div>
         <div class="notation">
@@ -576,9 +576,16 @@
                 const patternIndex = noteIndex % currentPattern.length;
                 const measurePosition = noteIndex % rhythm.measureLength;
                 
-                // Play click on downbeat (first beat of measure) for rhythms other than 9/8
-                if (measurePosition === 0 && rhythmSelect.value !== 'roman_havasi') {
-                    playClick(nextNoteTime);
+                // Click removed - drum patterns provide rhythmic reference
+                
+                // For 4/4 Cocek rhythm, play drum pattern: K + R + K + S + R + K + S + R (positions 0,2,3,5,6)
+                if (rhythmSelect.value === 'cocek') {
+                    if (measurePosition === 0 || measurePosition === 2 || measurePosition === 5) {
+                        playKick(nextNoteTime);
+                    }
+                    if (measurePosition === 3 || measurePosition === 6) {
+                        playSnare(nextNoteTime);
+                    }
                 }
                 
                 // For 9/8 rhythm, play kick drum on beats 1 and 5 (positions 0 and 4)
