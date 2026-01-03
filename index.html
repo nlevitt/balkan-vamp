@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Music Player</title>
+    <title>Balkan Vamp</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -115,8 +115,7 @@
 </head>
 <body>
     <div class="player">
-        <h1>Music Player</h1>
-        <div class="note-info">Playing: Chords - 4/4 Time</div>
+        <h1>Balkan Vamp</h1>
         <div class="key-control">
             <label for="keySelect">Key:</label>
             <select id="keySelect" class="key-select">
@@ -163,7 +162,6 @@
             <span class="tempo-display" id="tempoDisplay">120 BPM</span>
         </div>
         <div class="notation">
-            <h3>Music Notation</h3>
             <div id="notation-display"></div>
         </div>
         <div class="controls">
@@ -310,7 +308,7 @@
             const rootNote = selectedKey.replace('-maj', '');
             
             // Create chord symbol above staff
-            const chordSymbol = isMinor ? rootNote + 'm' : rootNote.replace('b', '♭').replace('#', '♯');
+            const chordSymbol = isMinor ? rootNote.replace('b', '♭').replace('#', '♯') + 'm' : rootNote.replace('b', '♭').replace('#', '♯');
             
             // Convert Tone.js format to VexFlow format
             function convertNote(toneNote) {
