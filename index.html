@@ -154,6 +154,7 @@
             <select id="rhythmSelect" class="key-select">
                 <option value="cocek" selected>Cocek</option>
                 <option value="roman_havasi">Roman havasi</option>
+                <option value="lesno">Lesno</option>
             </select>
         </div>
         <div class="tempo-control">
@@ -252,6 +253,25 @@
                     { type: "rest", duration: "8" },
                     { type: "note", duration: "8" },
                     { type: "rest", duration: "8" },
+                    { type: "rest", duration: "8" }
+                ]
+            },
+            lesno: {
+                name: "Lesno",
+                timeSignature: [7, 8],
+                pattern: [0, 3, 5], // eighth note positions in 7/8 time (7 eighth notes total)
+                measureLength: 7, // total eighth notes in measure
+                drumPattern: {
+                    kick: [0, 1, 3],  // kick on positions 0, 1, 3
+                    snare: [2, 5]     // snare on positions 2, 5
+                },
+                notation: [
+                    { type: "note", duration: "8" },
+                    { type: "rest", duration: "8" },
+                    { type: "rest", duration: "8" },
+                    { type: "note", duration: "8" },
+                    { type: "rest", duration: "8" },
+                    { type: "note", duration: "8" },
                     { type: "rest", duration: "8" }
                 ]
             }
